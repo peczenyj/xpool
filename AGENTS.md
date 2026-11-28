@@ -82,7 +82,7 @@ The project uses [Task](https://taskfile.dev/) for workflow automation. A
 
 ### Prerequisites
 
-- Go 1.18+ (CI tests every minor version from 1.18 through 1.25, plus `stable`)
+- Go 1.18+ (CI tests the 1.18 floor plus the two latest releases, `oldstable` and `stable`)
 - `task` (Taskfile runner)
 - `golangci-lint` v2 (CI pins `v2.15.0`)
 - `gotestsum` (used by the test tasks)
