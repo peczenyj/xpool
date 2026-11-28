@@ -2,11 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.6.1] - 2026-11-28
 
 ### Changed
 
 - Adopt the shared Keep a Changelog git-cliff configuration
+- Bump golangci/golangci-lint-action from 7 to 9 (#38)
+- Bump softprops/action-gh-release from 2 to 3 (#39)
+- Bump actions/attest-build-provenance from 2 to 4 (#40)
+- Bump codecov/codecov-action from 6 to 7 (#41)
+- Bump arduino/setup-task from 2 to 3 (#43)
+- Bump github.com/stretchr/testify in the production-dependencies group (#45)
+- Bump actions/checkout from 6 to 7 (#42)
+- Bump github.com/stretchr/testify in the production-dependencies group (#49)
 
 ## [0.6.0] - 2026-05-25
 
@@ -77,7 +85,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - 2024-06-24
 
-[unreleased]: https://github.com/peczenyj/xpool/compare/v0.6.0..HEAD
+[0.6.1]: https://github.com/peczenyj/xpool/compare/v0.6.0..v0.6.1
 [0.6.0]: https://github.com/peczenyj/xpool/compare/v0.5.2..v0.6.0
 [0.5.2]: https://github.com/peczenyj/xpool/compare/v0.5.1..v0.5.2
 [0.5.1]: https://github.com/peczenyj/xpool/compare/v0.5.0..v0.5.1
