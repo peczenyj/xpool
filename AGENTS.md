@@ -84,7 +84,7 @@ The project uses [Task](https://taskfile.dev/) for workflow automation. A
 
 - Go 1.18+ (CI tests every minor version from 1.18 through 1.25, plus `stable`)
 - `task` (Taskfile runner)
-- `golangci-lint` v2 (CI pins `v2.12.2`)
+- `golangci-lint` v2 (CI pins `v2.15.0`)
 - `gotestsum` (used by the test tasks)
 - `go-consistent` (`go install github.com/quasilyte/go-consistent@latest`)
 - `git-cliff` (only for regenerating the changelog)

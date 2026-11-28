@@ -21,12 +21,18 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.12.2
+          version: v2.15.0
       - name: Install task
         uses: arduino/setup-task@v3
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # go-consistent v0.6.2 crashes on Go 1.27 ("package sync without types"),
+      # so run it on Go 1.26 until upstream supports newer toolchains.
+      - name: Set up Go 1.26 for go-consistent
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.26'
       - name: Install go-consistent
         run: go install github.com/quasilyte/go-consistent@latest
       - name: Consistency check
