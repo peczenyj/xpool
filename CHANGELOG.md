@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.2] - 2026-11-29
+
+### Fixed
+
+- Deep review findings (nil callback panics, broken doc examples, changelog misfile) (#52)
+
+### Documentation
+
+- Remove Report Card badge from README
+
 ## [0.6.1] - 2026-11-28
 
 ### Changed
@@ -85,6 +95,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - 2024-06-24
 
+[0.6.2]: https://github.com/peczenyj/xpool/compare/v0.6.1..v0.6.2
 [0.6.1]: https://github.com/peczenyj/xpool/compare/v0.6.0..v0.6.1
 [0.6.0]: https://github.com/peczenyj/xpool/compare/v0.5.2..v0.6.0
 [0.5.2]: https://github.com/peczenyj/xpool/compare/v0.5.1..v0.5.2
