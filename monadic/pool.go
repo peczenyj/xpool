@@ -11,7 +11,7 @@
 //
 // In other words, instead having to do:
 //
-//	pool := xpool.New(func() *bytes.Reader { // you must use a type or interface that exposes a Reset() method
+//	pool := xpool.New(func() *bytes.Reader { // you must use a type or interface that exposes a Reset(S) method
 //	  return bytes.NewReader(nil)
 //	})
 //
@@ -23,14 +23,14 @@
 //
 // We can use [New] to create a monadic [Pool] that manage the state of [bytes.Reader] via Reset method implicitly:
 //
-//	pool := monadic.New[[]byte](func() io.Reader { // you can use any interface that you want
+//	pool := monadic.New[[]byte](func() *bytes.Reader { // T must implement Reset(state S)
 //	  return bytes.NewReader(nil)
-//	}
+//	})
 //
 //	br := pool.Get(payload) // implicit Reset(payload) -- Get(state) is monadic, instead the niladic version on xpool.Pool
 //	defer pool.Put(br)      // implicit Reset(nil)     -- the zero value of state S, []byte on this case
 //
-//	// use byte reader here as io.Reader
+//	// use the byte reader here
 package monadic
 
 import "github.com/peczenyj/xpool"
@@ -54,7 +54,7 @@ type Resetter[S any] interface {
 	Reset(state S)
 }
 
-// New is the constructor of an [Pool] for a given set of generic types S and T.
+// New is the constructor of a [Pool] for a given set of generic types S and T.
 // Receives the constructor of the type T.
 // It sets a trivial resetter, T must be a [Resetter]
 // will call Reset(state S) before return the object on Get(state S)
@@ -62,6 +62,7 @@ type Resetter[S any] interface {
 //
 // A monadic pool always resets; New is the [xpool.NewWithResetter] equivalent for monadic objects.
 // Use [NewWithCustomResetter] when T does not implement [Resetter] or the reset needs extra logic.
+// Will panic if ctor is nil.
 func New[S any, T Resetter[S]](
 	ctor func() T,
 ) Pool[S, T] {
@@ -78,16 +79,21 @@ func New[S any, T Resetter[S]](
 	)
 }
 
-// NewWithCustomResetter is the constructor of an [Pool] for a given set of generic types S and T.
+// NewWithCustomResetter is the constructor of a [Pool] for a given set of generic types S and T.
 // Receives the constructor of the type T as a callback.
 // We can specify a special resetter: it is called with the supplied state on Get (before the object
 // is returned to the caller) and with the zero value of S on Put (before the object is returned to the pool).
 // The resetter may run concurrently from multiple goroutines, so any state it shares beyond the
 // object being reset must be synchronized.
+// Will panic if ctor or customResetter is nil.
 func NewWithCustomResetter[S, T any](
 	ctor func() T,
 	customResetter func(object T, state S),
 ) Pool[S, T] {
+	if customResetter == nil {
+		panic("callback 'customResetter' must not be nil")
+	}
+
 	return newWithResetters[S, T](
 		ctor,
 		customResetter,
@@ -108,7 +114,7 @@ func NewWithCustomResetter[S, T any](
 // to onError so it can be inspected or closed.
 // The resetter may run concurrently from multiple goroutines, so any state it shares beyond the
 // object being reset must be synchronized.
-// Will panic if resetter is nil.
+// Will panic if ctor or resetter is nil.
 func NewWithFallibleResetter[S, T any](
 	ctor func() T,
 	resetter func(object T, state S) error,

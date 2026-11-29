@@ -185,6 +185,36 @@ func TestFallibleMonadicPanicsOnNilResetter(t *testing.T) {
 	)
 }
 
+func TestNewWithCustomResetterPanicsOnNilResetter(t *testing.T) {
+	t.Parallel()
+
+	assert.Panics(t, func() {
+		monadic.NewWithCustomResetter[int](func() *box { return new(box) }, nil)
+	},
+		"must panic at construction, not on the first Get",
+	)
+}
+
+func TestConstructorsPanicOnNilCtor(t *testing.T) {
+	t.Parallel()
+
+	assert.Panics(t, func() {
+		monadic.New[[]byte, *bytes.Reader](nil)
+	},
+		"New",
+	)
+	assert.Panics(t, func() {
+		monadic.NewWithCustomResetter[int, *box](nil, func(*box, int) {})
+	},
+		"NewWithCustomResetter",
+	)
+	assert.Panics(t, func() {
+		monadic.NewWithFallibleResetter[int, *box](nil, func(*box, int) error { return nil }, nil)
+	},
+		"NewWithFallibleResetter",
+	)
+}
+
 func ExampleNewWithFallibleResetter() {
 	poolWriter := monadic.New[io.Writer, *flate.Writer](func() *flate.Writer {
 		zw, _ := flate.NewWriter(nil, flate.DefaultCompression)

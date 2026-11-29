@@ -118,6 +118,31 @@ func TestNewWithCustomResetter(t *testing.T) {
 	)
 }
 
+func TestConstructorsPanicOnNilCtor(t *testing.T) {
+	t.Parallel()
+
+	assert.Panics(t, func() {
+		xpool.New[*box](nil)
+	},
+		"New",
+	)
+	assert.Panics(t, func() {
+		xpool.NewWithResetter[*bytes.Buffer](nil)
+	},
+		"NewWithResetter",
+	)
+	assert.Panics(t, func() {
+		xpool.NewWithCustomResetter(nil, func(*box) {})
+	},
+		"NewWithCustomResetter",
+	)
+	assert.Panics(t, func() {
+		xpool.NewWithFallibleResetter(nil, func(*box) error { return nil }, nil)
+	},
+		"NewWithFallibleResetter",
+	)
+}
+
 type box struct{ n int }
 
 var errReset = errors.New("reset failed")
