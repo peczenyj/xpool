@@ -20,8 +20,9 @@ The foundation, in `pool.go`. It deals only with a generic type `T` and never
 needs reflection.
 
 - **`Pool[T]`:** the central interface — `Get() T` / `Put(T)`. For convenience,
-  a `*sync.Pool` already satisfies `Pool[any]` (asserted at `pool.go:22`).
-- **`New`:** plain pool with no reset behavior.
+  a `*sync.Pool` already satisfies `Pool[any]` (asserted near the top of `pool.go`).
+- **`New`:** plain pool with no reset behavior. Every constructor (in both
+  packages) panics if `ctor` is nil.
 - **`NewWithResetter`:** constrains `T` to the `Resetter` interface (`Reset()`)
   and calls it before each `Put`.
 - **`NewWithCustomResetter`:** takes an arbitrary `func(T)` reset callback (must
@@ -48,7 +49,7 @@ For objects whose reset takes a value — e.g. `bytes.Reader.Reset(b)` or
 - **`New`:** constrains `T` to `Resetter[S]` (`Reset(state S)`).
 - **`NewWithCustomResetter`:** takes a `func(object T, state S)` resetter,
   letting you adapt types whose reset signature differs (see the `flate.Resetter`
-  example in `monadic/pool_test.go`).
+  example in `monadic/pool_test.go`). Panics if the resetter is nil.
 - **`NewWithFallibleResetter`:** takes a `func(object T, state S) error` resetter
   plus an optional error handler. On `Get` failure the pooled object is discarded
   and rebuilt via `ctor` (best effort); on `Put` failure the object is dropped.

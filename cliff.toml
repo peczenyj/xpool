@@ -75,6 +75,10 @@ sort_commits = "oldest"
 commit_parsers = [
     # Drop merge commits so they never leak into the changelog.
     { message = "^Merge", skip = true },
+    # Pushed non-conventional commits that the prose fallbacks below would
+    # misfile. Pinned by SHA so history does not need to be rewritten.
+    # "Remove Report Card badge from README" is docs, not a removed feature.
+    { sha = "89b186acf9287319b1a1d016d58aaeb25e343f66", group = "<!-- 6 -->Documentation" },
     # --- Conventional Commit types (preferred) ---
     { message = "^feat", group = "<!-- 0 -->Added" },
     { message = "^perf", group = "<!-- 1 -->Changed" },

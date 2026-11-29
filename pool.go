@@ -9,12 +9,14 @@
 //	rw := pool.Get()
 //	defer pool.Put(rw)
 //
-// For monadic objects, when we need to reset the object to an initial state before put it back to the pool,
-// there are two alternative constructors:
-//   - [NewWithResetter] verify if the type T is a [Resetter] and call Reset() method.
-//   - [NewWithCustomResetter] allow add a generic callback func(T) to perform some more complex operations, if needed.
+// When the object must be reset to an initial state before it is put back to the pool,
+// there are alternative constructors:
+//   - [NewWithResetter] requires the type T to be a [Resetter] and calls its Reset() method.
+//   - [NewWithCustomResetter] accepts a callback func(T) to perform more complex operations, if needed.
+//   - [NewWithFallibleResetter] accepts a callback func(T) error; objects whose reset fails are dropped.
 //
-// Another alternative is to use https://github.com/peczenyj/xpool/monadic subpackage package.
+// For objects whose reset takes an argument, such as [bytes.Reader], see the
+// [github.com/peczenyj/xpool/monadic] subpackage.
 package xpool
 
 import "sync"
@@ -38,26 +40,34 @@ type Pool[T any] interface {
 
 // Resetter interface.
 type Resetter interface {
-	// Reset may return the object to his initial state.
+	// Reset returns the object to its initial state.
 	Reset()
 }
 
-// New is the constructor of an [Pool] for a given generic type T.
-// Receives the constructor of the type T.
+// New is the constructor of a [Pool] for a given generic type T.
+// Receives the constructor of the type T, called by Get whenever the pool is empty.
+//
+// Like [sync.Pool], storing a non-pointer T (for example a []byte or a struct value) allocates
+// on every Put, because the value is boxed into an interface. Prefer pointer types for T.
+// Will panic if ctor is nil.
 func New[T any](
 	ctor func() T,
 ) Pool[T] {
+	if ctor == nil {
+		panic("callback 'ctor' must not be nil")
+	}
+
 	return &simplePool[T]{
 		pool: new(sync.Pool),
 		ctor: ctor,
 	}
 }
 
-// NewWithCustomResetter is an alternative constructor of an [Pool] for a given generic type T.
+// NewWithCustomResetter is an alternative constructor of a [Pool] for a given generic type T.
 // We can specify a special resetter, called on Put just before the object is returned to the pool.
 // The resetter may run concurrently from multiple goroutines, so any state it shares beyond the
 // object being reset must be synchronized.
-// Will panic if onPutResetter is nil.
+// Will panic if ctor or onPutResetter is nil.
 func NewWithCustomResetter[T any](
 	ctor func() T,
 	onPutResetter func(T),
@@ -72,8 +82,9 @@ func NewWithCustomResetter[T any](
 	}
 }
 
-// NewWithResetter is an alternative constructor of an [Pool] for a given generic type T.
-// T must be a [Resetter], before put the object back to object pool we will call Reset().
+// NewWithResetter is an alternative constructor of a [Pool] for a given generic type T.
+// T must be a [Resetter]: Reset() is called before the object is put back to the pool.
+// Will panic if ctor is nil.
 func NewWithResetter[T Resetter](
 	ctor func() T,
 ) Pool[T] {
@@ -82,7 +93,7 @@ func NewWithResetter[T Resetter](
 	})
 }
 
-// NewWithFallibleResetter is an alternative constructor of an [Pool] for a given generic type T,
+// NewWithFallibleResetter is an alternative constructor of a [Pool] for a given generic type T,
 // for objects whose reset can fail (for example, a reset that returns an error).
 //
 // The resetter is called on Put, just before the object would be returned to the pool. If it
@@ -93,7 +104,7 @@ func NewWithResetter[T Resetter](
 // onError is optional: if nil, a failed reset silently drops the object.
 // The resetter may run concurrently from multiple goroutines, so any state it shares beyond the
 // object being reset must be synchronized.
-// Will panic if resetter is nil.
+// Will panic if ctor or resetter is nil.
 func NewWithFallibleResetter[T any](
 	ctor func() T,
 	resetter func(object T) error,
@@ -137,6 +148,12 @@ func (p *resettablePool[T]) Get() T {
 	return p.pool.Get()
 }
 
+func (p *resettablePool[T]) Put(object T) {
+	p.onPutResetter(object)
+
+	p.pool.Put(object)
+}
+
 type fallibleResettablePool[T any] struct {
 	pool     Pool[T]
 	resetter func(object T) error
@@ -155,12 +172,6 @@ func (p *fallibleResettablePool[T]) Put(object T) {
 
 		return // drop: a failed reset must not return the object to the pool.
 	}
-
-	p.pool.Put(object)
-}
-
-func (p *resettablePool[T]) Put(object T) {
-	p.onPutResetter(object)
 
 	p.pool.Put(object)
 }
