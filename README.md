@@ -30,8 +30,8 @@ type Pool[T any] interface {
     // If needed, will create another object.
     Get() T
 
-    // Put return the object to the pull.
-    // It may reset the object before put it back to sync pool.
+    // Put returns the object to the pool.
+    // It may reset the object before putting it back to the sync pool.
     Put(object T)
 }
 ```
@@ -105,7 +105,7 @@ type Resetter[S any] interface {
 
 Monadic resetters are handling by package [xpool/monadic](https://pkg.go.dev/github.com/peczenyj/xpool/monadic).
 
-Important: you may not want to expose objects with a `Reset` method, the xpool will not ensure that the type `T` is a `Resetter[S]` unless you use the `NewWithResetter` constructor.
+Important: xpool only requires `T` to have a `Reset` method when you ask for it — `xpool.NewWithResetter` requires a `Resetter` and `monadic.New` requires a `Resetter[S]`. The other constructors accept any `T`.
 
 ### Examples
 
@@ -117,7 +117,7 @@ Calling `Reset()` before put it back to the pool of objects, on [xpool](https://
     })
 
     hasher := pool.Get()   // get a new hash.Hash interface
-    defer pool.Put(hasher) // reset it with nil before put back to sync pool.
+    defer pool.Put(hasher) // call Reset() before put back to sync pool.
 
     _, _ = hasher.Write(p)
 
@@ -142,23 +142,23 @@ Calling `Reset(v)` with some value when acquire the instance and `Reset( <zero v
 
 ### Custom Resetters
 
-It is possible set a custom thread-safe Resetter, instead just call `Reset()` or `Reset(v)`, via a custom resette, instead use the default one.
+Instead of the default `Reset()` or `Reset(v)` call, you can supply a custom, thread-safe resetter callback.
 
 on [xpool](https://pkg.go.dev/github.com/peczenyj/xpool) package:
 
 ```go
     //besides the log, both calls are equivalent
 
-    pool:= xpool.NewWithCustomResetter(sha256.New, 
+    pool := xpool.NewWithCustomResetter(sha256.New,
         func(h hash.Hash) {
             h.Reset()
 
             log.Println("just reset the hash.Hash")
         },
-    ),
+    )
 
-    // the default resetter try to call `Reset()` method.
-    pool:=  xpool.NewWithResetter(sha256.New),
+    // the default resetter calls the `Reset()` method.
+    pool := xpool.NewWithResetter(sha256.New)
 ```
 
 on [xpool/monadic](https://pkg.go.dev/github.com/peczenyj/xpool/monadic) package:
@@ -177,7 +177,7 @@ on [xpool/monadic](https://pkg.go.dev/github.com/peczenyj/xpool/monadic) package
     }, func(object *bytes.Reader, state []byte) {
         object.Reset(state)
 
-        log.Println("just reset the *bytes.Buffer")
+        log.Println("just reset the *bytes.Reader")
     })
 ```
 
@@ -253,7 +253,7 @@ task test          # run unit tests via gotestsum
 task test:coverage # run tests with race detector + coverage
 task lint          # run golangci-lint
 task format        # format with gofumpt / goimports / gci
-task ci            # full pre-push gate (tidy check + lint + build + test)
+task ci            # full pre-push gate (tidy check + lint + consistency + build + test)
 ```
 
 Run `task --list` to see every available task. See [AGENTS.md](./AGENTS.md) for the architectural overview and contribution conventions.
