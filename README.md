@@ -246,14 +246,14 @@ On [xpool](https://pkg.go.dev/github.com/peczenyj/xpool) the resetter is optiona
 
 ## Development
 
-This project uses [Task](https://taskfile.dev/) for workflow automation (a `Makefile` is provided as a thin proxy, so `make test` works too).
+This project uses a `Makefile` for workflow automation.
 
 ```bash
-task test          # run unit tests via gotestsum
-task test:coverage # run tests with race detector + coverage
-task lint          # run golangci-lint
-task format        # format with gofumpt / goimports / gci
-task ci            # full pre-push gate (tidy check + lint + consistency + build + test)
+make test  # run unit tests with the race detector
+make cover # run tests with race detector + coverage
+make lint  # run go vet + golangci-lint
+make fmt   # format with gofumpt / gci
+make ci    # full pre-push gate (tidy check + format check + lint + test with coverage)
 ```
 
-Run `task --list` to see every available task. See [AGENTS.md](./AGENTS.md) for the architectural overview and contribution conventions.
+Run `make help` to see every available target. See [AGENTS.md](./AGENTS.md) for the architectural overview and contribution conventions.

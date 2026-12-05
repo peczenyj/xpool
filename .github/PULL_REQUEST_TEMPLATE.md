@@ -20,7 +20,7 @@ Keep the PR focused: one logical change per pull request.
 ## Checklist
 
 - [ ] My commits follow [Conventional Commits](https://www.conventionalcommits.org) (so `git-cliff` can build the changelog).
-- [ ] `task ci` passes locally (tidy check + lint + build + test).
+- [ ] `make ci` passes locally (tidy check + format check + lint + test).
 - [ ] I added or updated tests for my change.
 - [ ] I updated the documentation (README / godoc / `AGENTS.md`) where relevant.
 - [ ] I kept the change compatible with the supported Go floor (1.18+).

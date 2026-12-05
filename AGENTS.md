@@ -64,30 +64,31 @@ Key design point: a resetter is **optional** in `xpool` but **mandatory** in
 
 ## Building and Running
 
-The project uses [Task](https://taskfile.dev/) for workflow automation. A
-`Makefile` is provided as a thin proxy to `task`.
+The project uses a `Makefile` for workflow automation (`make help` lists
+every target).
 
 | Command | Description |
 | :--- | :--- |
-| `task test` | Runs all tests using `gotestsum`. |
-| `task test:race` | Runs tests with the race detector. |
-| `task test:coverage` | Runs tests with race + atomic coverage into `coverage.txt`. |
-| `task lint` | Executes `golangci-lint` with the project's configuration. |
-| `task lint:fix` | Runs `golangci-lint run --fix`. |
-| `task format` | Formats the codebase via `golangci-lint fmt` (`gofumpt`, `goimports`, `gci`). |
-| `task consistent` | Checks code-pattern consistency with `go-consistent`. |
-| `task tidy` | Runs `go mod tidy`. |
-| `task tidy:check` | Fails if `go.mod`/`go.sum` are not tidy. |
-| `task ci` | Full pre-push gate: `tidy:check` + `lint` + `consistent` + build + `test`. |
-| `task changelog` | Regenerates `CHANGELOG.md` using `git-cliff`. |
+| `make test` | Runs all tests with the race detector. |
+| `make cover` | Runs tests with race + atomic coverage into `coverage.out`. |
+| `make lint` | Runs `go vet` and `golangci-lint` with the project's configuration. |
+| `make lint-fix` | Runs `go fix` and `golangci-lint run --fix`. |
+| `make fmt` | Formats the codebase via `golangci-lint fmt` (`gofumpt`, `gci`). |
+| `make tidy` | Runs `go mod tidy` and `go mod verify`. |
+| `make mod-check` | Fails if `go.mod`/`go.sum` are not tidy. |
+| `make ci` | Full pre-push gate: `mod-check` + `fmt-check` + `lint` + `cover`. |
+| `make task` | Before a commit: `tidy` + `lint-fix` + `fmt`, then `ci` (edits files). |
+| `make bench` | Runs the benchmarks, summarised by `benchstat`. |
+| `make bench-compare` | Compares the benchmarks of `devel` with the working tree. |
+| `make changelog` | Regenerates `CHANGELOG.md` using `git-cliff`. |
+| `make changelog-unreleased` | Previews the next release's changelog section. |
 
 ### Prerequisites
 
 - Go 1.18+ (CI tests the 1.18 floor plus the two latest releases, `oldstable` and `stable`)
-- `task` (Taskfile runner)
-- `golangci-lint` v2 (CI pins `v2.15.0`)
-- `gotestsum` (used by the test tasks)
-- `go-consistent` (`go install github.com/quasilyte/go-consistent@latest`)
+- `make`
+- `golangci-lint` v2 (CI pins `v2.15.0`; `make check-tools` checks it)
+- `benchstat` (only for the benchmark targets; `make install-tools`)
 - `git-cliff` (only for regenerating the changelog)
 
 ## Development Conventions
@@ -95,10 +96,10 @@ The project uses [Task](https://taskfile.dev/) for workflow automation. A
 ### Coding Style
 
 - Follow standard Go idioms and effective Go practices.
-- **Formatting:** Run `task format`. The project uses `gofumpt`, `goimports`,
+- **Formatting:** Run `make fmt`. The project uses `gofumpt`, `goimports`,
   and `gci` for import ordering (Standard → Default → `github.com/peczenyj/xpool`).
 - **Linting:** Enforced via `.golangci.yml` (golangci-lint v2 config). Always run
-  `task lint` before submitting changes. Enabled linters beyond the standard set
+  `make lint` before submitting changes. Enabled linters beyond the standard set
   include `gocritic`, `revive`, `misspell`, `gocyclo`, `bodyclose`, `errorlint`,
   and `prealloc`.
 - **Go version floor:** Do not use language or stdlib features newer than Go

@@ -3,7 +3,8 @@
 //
 // Different than [xpool.Pool], the monadic [Pool] handles two different generic types: S and T
 //   - T is the type of the object returned from the pool
-//   - S is the state, set before an object is returned, and reset back to the zero value of S when put back to the pool.
+//   - S is the state, set before an object is returned, and reset back to the zero value of S when put back to
+//     the pool.
 //
 // Note that a pooled object is reset twice per cycle: with the supplied state on Get, and with the
 // zero value of S on Put. The Put-side reset is what keeps idle objects from pinning your state in
@@ -27,8 +28,10 @@
 //	  return bytes.NewReader(nil)
 //	})
 //
-//	br := pool.Get(payload) // implicit Reset(payload) -- Get(state) is monadic, instead the niladic version on xpool.Pool
-//	defer pool.Put(br)      // implicit Reset(nil)     -- the zero value of state S, []byte on this case
+//	// implicit Reset(payload) -- Get(state) is monadic, instead the niladic version on xpool.Pool
+//	br := pool.Get(payload)
+//	// implicit Reset(nil) -- the zero value of state S, []byte on this case
+//	defer pool.Put(br)
 //
 //	// use the byte reader here
 package monadic

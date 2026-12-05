@@ -1,4 +1,4 @@
-//nolint:staticcheck,errcheck //not needed for tests and examples.
+//nolint:staticcheck //not needed for tests and examples.
 package xpool_test
 
 import (
@@ -238,7 +238,7 @@ func ExampleNew() {
 
 	fmt.Fprint(rw, "example")
 
-	io.Copy(os.Stdout, rw)
+	_, _ = io.Copy(os.Stdout, rw)
 	// Output:
 	// example
 }

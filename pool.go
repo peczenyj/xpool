@@ -27,7 +27,7 @@ var _ Pool[any] = (*sync.Pool)(nil)
 // This interface is parameterized on one generic types:
 //   - T is reserved for the type of the object that will be stored on the pool.
 //
-// For convenience, a pointer to sync.Pool is a Pool[any]
+// For convenience, a pointer to sync.Pool is a Pool[any].
 type Pool[T any] interface {
 	// Get fetch one item from object pool
 	// If needed, will create another object.

@@ -2,76 +2,66 @@ name: CI
 
 on:
   push:
-    branches: [main, devel]
+    branches: [devel, main]
+    tags: ["v*"]
   pull_request:
-    branches: [main, devel]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
-    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: v2.15.0
-      - name: Install task
-        uses: arduino/setup-task@v3
-        with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-      # go-consistent v0.6.2 crashes on Go 1.27 ("package sync without types"),
-      # so run it on Go 1.26 until upstream supports newer toolchains.
-      - name: Set up Go 1.26 for go-consistent
-        uses: actions/setup-go@v6
-        with:
-          go-version: '1.26'
-      - name: Install go-consistent
-        run: go install github.com/quasilyte/go-consistent@latest
-      - name: Consistency check
-        run: task consistent
+          version: v2.15.0 # keep in sync with GOLANGCI_LINT_VERSION in the Makefile
+      - name: Formatting (gofumpt + gci)
+        run: make fmt-check
+      - name: go.mod and go.sum are tidy and verified
+        run: make mod-check
 
   test:
-    name: Unit tests (Go ${{ matrix.go-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        go-version:
-          # Minimum supported version (go.mod) plus the two latest releases.
-          # oldstable/stable are setup-go aliases that track new Go releases.
-          - '1.18'
-          - 'oldstable'
-          - 'stable'
+        go-version: ["1.18.x", "oldstable", "stable"]
+    name: test (go ${{ matrix.go-version }})
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go-version }}
-      - name: Install gotestsum
-        # Use a prebuilt binary rather than `go install`: building
-        # gotestsum@latest needs a newer toolchain than the older matrix Go
-        # versions (1.18-1.20 predate GOTOOLCHAIN auto-upgrade).
-        run: |
-          version=1.13.0
-          curl -sSfL "https://github.com/gotestyourself/gotestsum/releases/download/v${version}/gotestsum_${version}_linux_amd64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin gotestsum
-      - name: Install task
-        uses: arduino/setup-task@v3
-        with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Run unit tests
-        run: task test:coverage
-      - name: Upload coverage reports to Codecov
+      - name: Vet
+        run: go vet ./...
+      - name: Test (race + coverage)
+        run: make cover COVERPROFILE=coverage.txt
+      - name: Upload results to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: matrix.go-version == 'stable'
-        uses: codecov/codecov-action@v7
         with:
-          slug: peczenyj/xpool
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: ${{ github.repository }}
+
+  vulncheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
