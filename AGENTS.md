@@ -96,12 +96,13 @@ every target).
 ### Coding Style
 
 - Follow standard Go idioms and effective Go practices.
-- **Formatting:** Run `make fmt`. The project uses `gofumpt`, `goimports`,
-  and `gci` for import ordering (Standard → Default → `github.com/peczenyj/xpool`).
+- **Formatting:** Run `make fmt`. The project uses `gofumpt`, and `gci` for
+  import ordering (Standard → Default → `github.com/peczenyj/xpool`).
 - **Linting:** Enforced via `.golangci.yml` (golangci-lint v2 config). Always run
-  `make lint` before submitting changes. Enabled linters beyond the standard set
-  include `gocritic`, `revive`, `misspell`, `gocyclo`, `bodyclose`, `errorlint`,
-  and `prealloc`.
+  `make lint` before submitting changes. The file is the lint profile shared
+  with the other `peczenyj` repositories and is not edited here; it is the
+  reference for which linters are enabled. A `//nolint` directive must name its
+  linter and give a reason.
 - **Go version floor:** Do not use language or stdlib features newer than Go
   1.18 — the CI matrix builds against it.
 
@@ -116,7 +117,7 @@ every target).
 ### Releases & Changelog
 
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org);
-  `git-cliff` (`cliff.toml`) groups them into `CHANGELOG.md`. Run `task changelog`
+  `git-cliff` (`cliff.toml`) groups them into `CHANGELOG.md`. Run `make changelog`
   before tagging a release.
-- Tagging `v*` triggers `.github/workflows/release.yml`, which publishes a source
-  archive with SHA256 checksums and SLSA build provenance.
+- Pushing a `vX.Y.Z` tag cut on `main` triggers `.github/workflows/release.yml`,
+  which publishes a source archive with SHA256 checksums and SLSA build provenance.
