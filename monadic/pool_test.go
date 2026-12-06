@@ -218,6 +218,7 @@ func TestConstructorsPanicOnNilCtor(t *testing.T) {
 func ExampleNewWithFallibleResetter() {
 	poolWriter := monadic.New[io.Writer, *flate.Writer](func() *flate.Writer {
 		zw, _ := flate.NewWriter(nil, flate.DefaultCompression)
+
 		return zw
 	})
 
@@ -278,6 +279,7 @@ func ExampleNew() {
 func ExampleNewWithCustomResetter() {
 	poolWriter := monadic.New[io.Writer, *flate.Writer](func() *flate.Writer {
 		zw, _ := flate.NewWriter(nil, flate.DefaultCompression)
+
 		return zw
 	})
 

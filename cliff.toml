@@ -58,7 +58,7 @@ trim = true
 
 # Pin the remote explicitly so the footer's compare/tree links are
 # deterministic. Auto-detection from the origin URL can fail transiently
-# (e.g. a remote/API lookup hiccup during `task release`), which renders the
+# (e.g. a remote/API lookup hiccup during `make changelog`), which renders the
 # owner/repo as empty and produces broken `https://github.com///compare/...`
 # links.
 [remote.github]
