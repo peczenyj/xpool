@@ -5,7 +5,16 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # One pull request for all Go module updates. Security updates are not
+    # grouped: they still arrive on their own, as soon as they exist.
+    groups:
+      go-dependencies:
+        patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    # One pull request for all action updates.
+    groups:
+      github-actions:
+        patterns: ["*"]
